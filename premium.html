@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Upgrade — Nutrition Pro Premium</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet" />
+<style>
+  body{margin:0;background:radial-gradient(1200px 600px at 20% -10%, #122034 0%, #0b0f14 55%) no-repeat;color:#eaf2fb;font-family:Inter,system-ui}
+  .wrap{max-width:860px;margin:40px auto;padding:20px}
+  .card{background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+    border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+  h1{margin:.2rem 0 10px}
+  .lead{color:#a9bdd4}
+  .grid{display:grid;gap:16px;grid-template-columns:1fr 1fr}
+  @media (max-width:900px){.grid{grid-template-columns:1fr}}
+  .btn{background:linear-gradient(180deg, #1f8b53, #138047);border:none;color:#fff;padding:12px 16px;border-radius:10px;cursor:pointer;font-weight:700}
+  .btn.ghost{background:transparent;border:1px solid rgba(255,255,255,.16)}
+  .kpi{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:12px}
+  .small{color:#9fb0c2}
+  .center{text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <h1>Unlock Premium Export — $9</h1>
+    <p class="lead">Export CSV/Excel, priority chat, and future premium features. One-time payment.</p>
+    <div class="grid">
+      <div class="kpi">
+        <b>What you get</b>
+        <ul class="small">
+          <li>CSV & Excel export (filters applied)</li>
+          <li>Premium chat support</li>
+          <li>Local premium unlock — no subscription</li>
+        </ul>
+      </div>
+      <div class="kpi">
+        <b>Secure payment</b>
+        <ul class="small">
+          <li>Stripe Checkout (card, wallet)</li>
+          <li>PayPal option</li>
+          <li>Instant unlock after success</li>
+        </ul>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:16px">
+      <button id="stripeBtn" class="btn">Pay $9 with Stripe</button>
+      <div id="paypal-button-container"></div>
+      <button class="btn ghost" onclick="location.href='index.html'">Back</button>
+    </div>
+
+    <div id="chat" class="kpi" style="margin-top:16px">
+      <b>Premium chat support</b>
+      <div class="small">After payment, open <a href="index.html#support" style="color:#8ab2ff">Support</a> to start chat.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ------ Stripe Checkout (requires tiny backend) ------ */
+// Replace with your Stripe publishable key
+const STRIPE_PUBLISHABLE_KEY = "pk_test_STRIPE_PUBLISHABLE_KEY";
+document.getElementById("stripeBtn").onclick = async () => {
+  try{
+    // Call your backend to create a Checkout Session and return {url}
+    const res = await fetch("/create-checkout-session", {method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify({ price: 900, currency:"usd", product:"Nutrition Pro Premium" })});
+    const data = await res.json();
+    if(data.url){ location.href = data.url; }
+    else{ alert("Could not init Stripe Checkout. Configure backend."); }
+  }catch(e){ alert("Stripe error: "+e.message); }
+};
+
+// Post-payment return handler (your success URL should be premium.html#success)
+if(location.hash==="#success"){
+  // Mark device premium and redirect back to the app
+  localStorage.setItem("isPremium","true");
+  location.href="index.html#premium_unlocked";
+}
+
+/* ------ PayPal (client-side button) ------ */
+/* For production, use your live Client ID. For sandbox testing, use sandbox ID. */
+</script>
+<script src="https://www.paypal.com/sdk/js?client-id=YOUR_PAYPAL_CLIENT_ID&currency=USD"></script>
+<script>
+paypal.Buttons({
+  style:{ shape:"pill", label:"paypal", layout:"horizontal" },
+  createOrder: function(data, actions) {
+    return actions.order.create({
+      purchase_units: [{ amount: { value: "9.00" }, description: "Nutrition Pro Premium (one-time)" }]
+    });
+  },
+  onApprove: function(data, actions) {
+    return actions.order.capture().then(function(details) {
+      // Unlock premium locally and go back
+      localStorage.setItem("isPremium","true");
+      location.href = "index.html#premium_unlocked";
+    });
+  },
+  onError: function(err){ alert("PayPal error: " + err); }
+}).render('#paypal-button-container');
+</script>
+</body>
+</html>

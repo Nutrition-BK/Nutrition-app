@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Nutrition App — Premium Food Database</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+  /* ========= Premium visual design ========= */
+  :root{
+    --bg:#0e1320; --card:#10182a; --muted:#9fb0bd; --accent:#22c55e;
+    --glass:rgba(255,255,255,0.04); --glass-2:rgba(255,255,255,0.06); --b:#1b283b;
+    --radius:16px; --max:1220px;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial;
+    background: radial-gradient(1200px 600px at 10% -20%, rgba(34,197,94,0.12), transparent 50%),
+                radial-gradient(1000px 500px at 110% 10%, rgba(59,130,246,0.12), transparent 40%),
+                linear-gradient(180deg,#0b1220 0%, #0a0f1a 100%);
+    color:#e8f1f6; -webkit-font-smoothing:antialiased; padding:24px;
+    display:flex; justify-content:center;
+  }
+  main{ width:100%; max-width:var(--max); }
+
+  .surface{background:linear-gradient(180deg,var(--card),#0e1526); border:1px solid rgba(255,255,255,.06); border-radius:var(--radius); box-shadow:0 15px 45px rgba(2,8,23,.6)}
+
+  /* ============ NAV ============ */
+  .topbar{display:flex; align-items:center; justify-content:space-between; padding:14px 18px; border-radius:14px; background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.05); margin-bottom:16px}
+  .brand{display:flex; align-items:center; gap:10px}
+  .logo{width:44px; height:44px; border-radius:12px; display:grid; place-items:center; font-weight:800; background:linear-gradient(135deg,#10b981,#059669); box-shadow:0 8px 24px rgba(16,185,129,.2)}
+  .nav-actions{display:flex; gap:8px; flex-wrap:wrap}
+  .btn{padding:10px 14px; border-radius:10px; border:none; font-weight:700; cursor:pointer; background:var(--accent); color:#031018}
+  .btn.ghost{background:transparent; color:var(--accent); border:1px solid rgba(34,197,94,.25)}
+  .btn.dim{background:rgba(255,255,255,0.06); color:#e6eef3; border:1px solid rgba(255,255,255,0.07)}
+  .chip{padding:6px 10px; border-radius:999px; font-size:12px; color:#9fb0bd; border:1px solid rgba(255,255,255,.08); background:rgba(255,255,255,.02)}
+
+  /* ============ SECTIONS ============ */
+  section{display:none}
+  section.active{display:block}
+
+  /* ============ WELCOME ============ */
+  .hero{display:grid; grid-template-columns:1.2fr .8fr; gap:24px; padding:28px}
+  .hero h1{margin:0; font-size:30px; letter-spacing:-.02em}
+  .hero p{color:var(--muted)}
+  .hero-card{padding:22px; border-radius:12px; background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.02)); border:1px solid rgba(255,255,255,.06)}
+  .hero img{width:100%; height:100%; object-fit:cover; border-radius:12px}
+
+  /* ============ APP LAYOUT ============ */
+  .app{display:grid; grid-template-columns:280px 1fr; gap:18px; padding:18px}
+  .sidebar{position:sticky; top:18px; height:fit-content; padding:16px; border-radius:14px; background:linear-gradient(180deg,#0e1828,#0c1423); border:1px solid rgba(255,255,255,.06)}
+  .muted{color:var(--muted)}
+  label{display:block; font-size:12px; color:#9fb0bd; margin:10px 0 6px}
+  input,select,textarea{width:100%; padding:10px 12px; border-radius:10px; border:1px solid rgba(255,255,255,.09); background:#0a1322; color:#e6eef3}
+  .sidebar .row{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+  .avatar{width:56px; height:56px; border-radius:12px; background:#0a1321; display:grid; place-items:center; font-weight:800; border:1px solid rgba(255,255,255,.06)}
+  .profile{display:flex; gap:10px; align-items:center; margin-bottom:12px}
+  .links{display:grid; gap:8px; margin-top:10px}
+  .links a{display:block; text-decoration:none; color:#e6eef3; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.06); padding:10px 12px; border-radius:10px}
+  .links a:hover{background:rgba(255,255,255,.06)}
+
+  /* Controls + grid */
+  .controls{display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:10px}
+  .controls .stat{margin-left:auto; color:#9fb0bd; font-size:13px}
+  .grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:14px}
+  .card{padding:12px; border-radius:12px; border:1px solid rgba(255,255,255,.06); background:linear-gradient(180deg,rgba(255,255,255,.02),rgba(0,0,0,.02))}
+  .card h4{margin:6px 0 2px; font-size:15px}
+  .food-meta{font-size:13px; color:#9fb0bd}
+  .media{height:120px; border-radius:10px; background:#0a1624; display:flex; justify-content:center; align-items:center; overflow:hidden}
+  .media img{width:100%; height:100%; object-fit:cover}
+  .row{display:flex; justify-content:space-between; align-items:center; font-size:13px; padding:2px 0}
+  .tag{background:#0f1c2c; color:#a9c4d7; padding:4px 8px; border-radius:999px; border:1px solid rgba(255,255,255,.06); font-size:12px}
+  .pager{display:flex; gap:8px; align-items:center; justify-content:center; padding:10px}
+  .link{color:#93c5fd; text-decoration:underline; cursor:pointer}
+
+  /* USDA results area */
+  .usda-header{display:flex; align-items:center; gap:10px; margin:12px 0 6px}
+  .switch{display:inline-flex; align-items:center; gap:8px; font-size:14px}
+  .spinner{width:26px; height:26px; border:3px solid rgba(255,255,255,.15); border-top-color:#93c5fd; border-radius:50%; animation:spin 1s linear infinite; display:none}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .usda-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:14px}
+
+  /* Tables for export preview & logs */
+  table{width:100%; border-collapse:collapse; font-size:13px}
+  thead th{text-align:left; padding:8px; border-bottom:1px solid rgba(255,255,255,.08); color:#9fb0bd}
+  tbody td{padding:8px; border-bottom:1px solid rgba(255,255,255,.06)}
+
+  /* Dialog / modal */
+  dialog{border:none; border-radius:16px; padding:0; width:min(760px,96vw); background:linear-gradient(180deg,#0e1828,#0c1423); color:#e6eef3}
+  dialog::backdrop{background:rgba(2,8,23,.6)}
+  .modal-head{padding:14px 18px; border-bottom:1px solid rgba(255,255,255,.06); display:flex; justify-content:space-between; align-items:center}
+  .modal-body{padding:16px}
+
+  /* Responsive */
+  @media (max-width:980px){
+    .hero{grid-template-columns:1fr}
+    .app{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<main>
+
+  <!-- ========= TOP BAR ========= -->
+  <div class="topbar surface">
+    <div class="brand">
+      <div class="logo">N</div>
+      <div>
+        <div style="font-weight:800">Nutrition App</div>
+        <div class="chip" id="todayStamp">—</div>
+      </div>
+    </div>
+    <div class="nav-actions">
+      <button class="btn dim" onclick="go('welcome')">Home</button>
+      <button class="btn ghost" onclick="go('app')">Open App</button>
+      <button class="btn dim" onclick="go('checkout')">Premium</button>
+      <button class="btn dim" onclick="go('support')">Support</button>
+      <button class="btn ghost" id="logoutBtn">Logout</button>
+    </div>
+  </div>
+
+  <!-- ========= WELCOME / INDEX ========= -->
+  <section id="welcome" class="surface hero">
+    <div>
+      <div class="hero-card">
+        <h1>Welcome to the Nutrition App</h1>
+        <p class="muted">
+          Explore foods with names, scientific names, and official nutrient fields.
+          Get tailored suggestions for weight goals. Export is premium ($9).
+        </p>
+        <div style="display:flex; gap:10px; margin-top:12px">
+          <button class="btn" onclick="go('app')">Continue to App</button>
+          <button class="btn ghost" onclick="go('checkout')">Unlock Premium</button>
+        </div>
+      </div>
+      <div class="hero-card" style="margin-top:12px">
+        <strong>What you get</strong>
+        <ul class="muted" style="margin:6px 0 0 18px; line-height:1.7">
+          <li>Fast search, category filters, sorting & pagination</li>
+          <li>Built-in dataset + USDA/FDC live results</li>
+          <li>Goal-based suggestions (gain/loss/maintain)</li>
+          <li>Premium export (CSV/Excel), visitor logs, feedback</li>
+        </ul>
+      </div>
+    </div>
+    <div class="surface hero-card">
+      <img alt="Healthy food" src="https://images.unsplash.com/photo-1506086679524-493c64fdfaa6?q=80&w=1080&auto=format&fit=crop&ixlib=rb-4.0.3"/>
+    </div>
+  </section>
+
+  <!-- ========= APP ========= -->
+  <section id="app" class="surface app active">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="profile">
+        <div class="avatar" id="avatar">U</div>
+        <div>
+          <div id="hello" style="font-weight:800">Hello, Guest</div>
+          <div class="muted" id="accountState">Free account</div>
+        </div>
+      </div>
+
+      <label>Full name</label>
+      <input id="fullName" placeholder="e.g. Aisha Rao" />
+
+      <div class="row">
+        <div>
+          <label>Age</label>
+          <input id="age" type="number" min="1" placeholder="yrs" />
+        </div>
+        <div>
+          <label>Gender</label>
+          <select id="gender">
+            <option value="">Prefer not to say</option>
+            <option value="female">Female</option><option value="male">Male</option><option value="other">Other</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label>Weight (kg)</label>
+          <input id="weight" type="number" min="1" placeholder="kg" />
+        </div>
+        <div>
+          <label>Height (cm)</label>
+          <input id="height" type="number" min="1" placeholder="cm" />
+        </div>
+      </div>
+
+      <label>Goal</label>
+      <select id="goal">
+        <option value="maintain">Maintain</option>
+        <option value="gain">Gain weight</option>
+        <option value="loss">Lose weight</option>
+      </select>
+
+      <button class="btn" style="margin-top:10px" id="suggestBtn">Get Suggestions</button>
+
+      <div class="links">
+        <a href="#" onclick="openFeedback()">💬 Feedback</a>
+        <a href="#" onclick="go('support')">🛟 Support & Contact</a>
+        <a href="#" onclick="shareReferral()">🎁 Referral link</a>
+        <a href="#" onclick="go('logs')">📈 Visitor Log (local)</a>
+      </div>
+    </aside>
+
+    <!-- Main area -->
+    <div>
+      <!-- Controls -->
+      <div class="surface" style="padding:12px; border-radius:14px; margin-bottom:10px">
+        <div class="controls">
+          <input id="q" placeholder="Search name, scientific name, category…" />
+          <select id="categoryFilter"></select>
+          <select id="sort">
+            <option value="name:asc">Sort: Name ↑</option>
+            <option value="name:desc">Sort: Name ↓</option>
+            <option value="calories_kcal:desc">Calories ↓</option>
+            <option value="calories_kcal:asc">Calories ↑</option>
+            <option value="protein_g:desc">Protein ↓</option>
+          </select>
+          <select id="perPage">
+            <option>12</option><option selected>24</option><option>48</option><option>96</option>
+          </select>
+          <span class="stat" id="stat">—</span>
+        </div>
+
+        <div class="usda-header">
+          <label class="switch">
+            <input type="checkbox" id="usdaToggle" />
+            <span>Include USDA / FoodData Central live results (separate section)</span>
+          </label>
+          <div class="spinner" id="usdaSpinner"></div>
+        </div>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap">
+          <button class="btn ghost" onclick="previewExport()">Preview Export</button>
+          <button class="btn" onclick="exportCSV()">Export CSV (Premium)</button>
+          <button class="btn" onclick="exportExcel()">Export Excel (Premium)</button>
+        </div>
+      </div>
+
+      <!-- Local Grid -->
+      <div class="surface" style="padding:12px; border-radius:12px; margin-bottom:10px">
+        <h3 style="margin:4px 0 10px">Built-in Dataset</h3>
+        <div id="grid" class="grid"></div>
+        <div class="pager">
+          <button class="btn dim" id="prev">Prev</button>
+          <div class="chip" id="pageInfo">Page 1</div>
+          <button class="btn dim" id="next">Next</button>
+        </div>
+      </div>
+
+      <!-- USDA Results -->
+      <div class="surface" style="padding:12px; border-radius:12px">
+        <h3 style="margin:4px 0 10px">USDA / FoodData Central Results</h3>
+        <div id="usdaInfo" class="muted">Turn on “Include USDA…” to fetch live results matching your search.</div>
+        <div id="usdaGrid" class="usda-grid"></div>
+      </div>
+
+      <!-- Suggestions -->
+      <div class="surface" style="padding:14px; border-radius:14px; margin-top:12px">
+        <h3 style="margin:0 0 6px">Personalized suggestions</h3>
+        <div id="suggestions" class="muted">Enter your details on the left and click “Get Suggestions”.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========= CHECKOUT ========= -->
+  <section id="checkout" class="surface" style="padding:18px">
+    <h2 style="margin-top:0">Premium Export — $9</h2>
+    <p class="muted">Unlock CSV/Excel export, larger pages, and priority support.</p>
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
+      <div class="card">
+        <h3>Stripe (Card / Wallets)</h3>
+        <p class="muted">Fast & secure checkout via Stripe</p>
+        <button class="btn" onclick="startStripe()">Pay $9</button>
+      </div>
+      <div class="card">
+        <h3>UPI / PayPal</h3>
+        <p class="muted">Or pay with your preferred method</p>
+        <div style="display:flex; gap:8px; flex-wrap:wrap">
+          <a class="btn ghost" href="YOUR_PAYPAL_LINK" target="_blank">PayPal</a>
+          <a class="btn ghost" href="YOUR_UPI_LINK" target="_blank">UPI</a>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Already paid?</h3>
+        <p class="muted">Have a receipt or access key? Unlock here.</p>
+        <div class="row"><input id="license" placeholder="Paste access key" /></div>
+        <button class="btn" onclick="unlockWithKey()">Unlock</button>
+      </div>
+    </div>
+    <div class="hero-card" style="margin-top:12px">
+      <strong>What you unlock</strong>
+      <ul class="muted" style="margin:6px 0 0 18px; line-height:1.7">
+        <li>CSV & Excel export buttons</li>
+        <li>Larger pagination sizes</li>
+        <li>Priority email/chat support</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ========= SUPPORT ========= -->
+  <section id="support" class="surface" style="padding:18px">
+    <h2 style="margin-top:0">Support & Contact</h2>
+    <p class="muted">We’re here to help. Choose an option:</p>
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
+      <div class="card">
+        <h3>📧 Email</h3>
+        <p class="muted">support@nutrition-app.example</p>
+        <a class="btn ghost" href="mailto:support@nutrition-app.example?subject=Help%20with%20Nutrition%20App">Write email</a>
+      </div>
+      <div class="card">
+        <h3>💬 Chat</h3>
+        <p class="muted">Live chat (business hours)</p>
+        <a class="btn ghost" href="#" onclick="alert('Chat widget placeholder — embed your provider script here.')">Open chat</a>
+      </div>
+      <div class="card">
+        <h3>📄 FAQs</h3>
+        <p class="muted">Common questions answered</p>
+        <a class="btn ghost" href="#" onclick="alert('FAQ modal placeholder — add your content.');">View FAQs</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========= LOGS ========= -->
+  <section id="logs" class="surface" style="padding:18px">
+    <h2 style="margin-top:0">Visitor Log (Local)</h2>
+    <p class="muted">Stored in your browser only (no server needed). Includes date, action, and query.</p>
+    <div class="surface" style="padding:8px; border-radius:12px">
+      <table id="logTable">
+        <thead><tr><th>Date</th><th>Action</th><th>Details</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap">
+      <button class="btn ghost" onclick="exportLogs()">Export logs (CSV)</button>
+      <button class="btn dim" onclick="clearLogs()">Clear logs</button>
+    </div>
+  </section>
+
+  <!-- ========= MODALS ========= -->
+  <dialog id="feedbackDlg">
+    <div class="modal-head">
+      <strong>Send Feedback</strong>
+      <button class="btn dim" onclick="feedbackDlg.close()">Close</button>
+    </div>
+    <div class="modal-body">
+      <label>Subject</label>
+      <input id="fbSubject" placeholder="e.g., Feature request, bug report"/>
+      <label>Message</label>
+      <textarea id="fbMsg" rows="5" placeholder="Share your thoughts…"></textarea>
+      <div style="display:flex; gap:8px; margin-top:10px">
+        <button class="btn" onclick="submitFeedback()">Send</button>
+        <button class="btn ghost" onclick="feedbackDlg.close()">Cancel</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="exportPreviewDlg">
+    <div class="modal-head">
+      <strong>Export Preview</strong>
+      <button class="btn dim" onclick="exportPreviewDlg.close()">Close</button>
+    </div>
+    <div class="modal-body">
+      <div class="muted" style="margin-bottom:10px">This is a preview of the first rows that will be exported.</div>
+      <div id="exportPreviewBox" class="surface" style="padding:8px; border-radius:12px; overflow:auto; max-height:360px"></div>
+      <div style="display:flex; gap:8px; margin-top:10px">
+        <button class="btn" onclick="exportCSV()">Export CSV (Premium)</button>
+        <button class="btn" onclick="exportExcel()">Export Excel (Premium)</button>
+      </div>
+    </div>
+  </dialog>
+
+</main>
+
+<script>
+/* ========= UTILITIES ========= */
+const $ = (q) => document.querySelector(q);
+const $$ = (q) => document.querySelectorAll(q);
+function go(id){ for(const s of $$('section')) s.classList.remove('active'); $('#'+id).classList.add('active'); logEvent('navigate', id); }
+function fmtDate(d){ return new Intl.DateTimeFormat('en-US',{dateStyle:'medium', timeStyle:'short'}).format(d); }
+function slug(s){ return String(s||'').trim().toLowerCase().replace(/\s+/g,'-'); }
+function save(key,val){ localStorage.setItem(key, JSON.stringify(val)); }
+function load(key,def=null){ try{ return JSON.parse(localStorage.getItem(key)) ?? def }catch{ return def } }
+
+/* ========= TODAY STAMP ========= */
+$('#todayStamp').textContent = 'Updated: ' + fmtDate(new Date());
+
+/* ========= ACCOUNT / AUTH (client-side demo) ========= */
+const account = load('account', {name:'Guest', premium:false});
+$('#hello').textContent = `Hello, ${account.name||'Guest'}`;
+$('#avatar').textContent = (account.name||'U').slice(0,1).toUpperCase();
+$('#accountState').textContent = account.premium ? 'Premium account' : 'Free account';
+
+$('#logoutBtn').onclick = () => {
+  save('account', {name:'Guest', premium:false});
+  alert('Logged out.');
+  location.reload();
+};
+
+/* ========= REFERRAL ========= */
+function shareReferral(){
+  const link = location.origin + location.pathname + '#ref=' + (Math.random().toString(36).slice(2,8));
+  navigator.clipboard.writeText(link).then(()=>{
+    alert('Referral link copied! Share with friends:\n' + link);
+  });
+  logEvent('referral_copied', link);
+}
+
+/* ========= FEEDBACK ========= */
+const feedbackDlg = $('#feedbackDlg');
+function openFeedback(){ feedbackDlg.showModal(); }
+function submitFeedback(){
+  const sub = $('#fbSubject').value.trim(); const msg = $('#fbMsg').value.trim();
+  if(!msg){ alert('Please write a short message.'); return; }
+  const record = {subject:sub, message:msg, at:Date.now()};
+  const store = load('feedback', []); store.push(record); save('feedback', store);
+  logEvent('feedback', sub||'(no subject)');
+  alert('Thanks for your feedback!');
+  feedbackDlg.close();
+}
+
+/* ========= VISITOR LOGS ========= */
+function logEvent(action, detail=''){
+  const logs = load('logs', []);
+  logs.push({at: Date.now(), action, detail});
+  save('logs', logs);
+}
+function refreshLogs(){
+  const logs = load('logs', []);
+  const tbody = $('#logTable tbody'); tbody.innerHTML='';
+  for(const row of logs.slice().reverse()){
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${fmtDate(new Date(row.at))}</td><td>${row.action}</td><td class="muted">${row.detail}</td>`;
+    tbody.appendChild(tr);
+  }
+}
+function exportLogs(){
+  const logs = load('logs', []);
+  const header = ['date','action','detail'];
+  const lines = [header.join(',')].concat(logs.map(l => `"${fmtDate(new Date(l.at))}","${l.action}","${String(l.detail).replace(/"/g,'""')}"`));
+  const blob = new Blob([lines.join('\n')], {type:'text/csv'}); const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href=url; a.download='visitor_logs.csv'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+}
+function clearLogs(){ if(confirm('Clear logs?')){ save('logs', []); refreshLogs(); }}
+
+/* ========= PREMIUM / CHECKOUT ========= */
+function startStripe(){
+  // Use your real Stripe Payment Link here (no secrets needed client-side)
+  const link = 'YOUR_STRIPE_PAYMENT_LINK_URL';
+  window.open(link, '_blank');
+  logEvent('checkout_start', 'stripe');
+}
+function unlockWithKey(){
+  const key = ($('#license').value||'').trim();
+  if(!key){ alert('Enter your access key.'); return; }
+  // demo accept any 8+ chars
+  if(key.length >= 8){
+    account.premium = true; save('account', account);
+    $('#accountState').textContent = 'Premium account';
+    alert('Premium unlocked — enjoy exports!');
+    logEvent('premium_unlocked', 'license');
+    go('app');
+  } else {
+    alert('Invalid key.'); logEvent('license_invalid', key);
+  }
+}
+
+/* ========= BUILT-IN DATASET =========
+   Per 100 g edible (unless noted).
+==================================== */
+const foods = [
+  /* Fruits */
+  {name:"Apple", category:"Fruit", scientific_name:"Malus domestica", calories_kcal:52, protein_g:0.3, fat_g:0.2, carbs_g:14, fiber_g:2.4, sugar_g:10.4, sodium_mg:1, notes:"per 100g"},
+  {name:"Banana", category:"Fruit", scientific_name:"Musa acuminata", calories_kcal:89, protein_g:1.1, fat_g:0.3, carbs_g:23, fiber_g:2.6, sugar_g:12.2, sodium_mg:1, notes:"per 100g"},
+  {name:"Orange", category:"Fruit", scientific_name:"Citrus × sinensis", calories_kcal:47, protein_g:0.9, fat_g:0.1, carbs_g:11.8, fiber_g:2.4, sugar_g:9.4, sodium_mg:0, notes:"per 100g"},
+  {name:"Strawberry", category:"Fruit", scientific_name:"Fragaria × ananassa", calories_kcal:33, protein_g:0.7, fat_g:0.3, carbs_g:7.7, fiber_g:2.0, sugar_g:4.9, sodium_mg:1, notes:"per 100g"},
+  {name:"Blueberry", category:"Fruit", scientific_name:"Vaccinium corymbosum", calories_kcal:57, protein_g:0.7, fat_g:0.3, carbs_g:14.5, fiber_g:2.4, sugar_g:9.7, sodium_mg:1, notes:"per 100g"},
+  {name:"Grapes", category:"Fruit", scientific_name:"Vitis vinifera", calories_kcal:69, protein_g:0.7, fat_g:0.2, carbs_g:18.1, fiber_g:0.9, sugar_g:15.5, sodium_mg:2, notes:"per 100g"},
+  {name:"Pineapple", category:"Fruit", scientific_name:"Ananas comosus", calories_kcal:50, protein_g:0.5, fat_g:0.1, carbs_g:13.1, fiber_g:1.4, sugar_g:9.9, sodium_mg:1, notes:"per 100g"},
+  {name:"Mango", category:"Fruit", scientific_name:"Mangifera indica", calories_kcal:60, protein_g:0.8, fat_g:0.4, carbs_g:15, fiber_g:1.6, sugar_g:13.7, sodium_mg:1, notes:"per 100g"},
+  {name:"Watermelon", category:"Fruit", scientific_name:"Citrullus lanatus", calories_kcal:30, protein_g:0.6, fat_g:0.2, carbs_g:7.6, fiber_g:0.4, sugar_g:6.2, sodium_mg:1, notes:"per 100g"},
+  {name:"Avocado", category:"Fruit", scientific_name:"Persea americana", calories_kcal:160, protein_g:2.0, fat_g:15.0, carbs_g:8.5, fiber_g:6.7, sugar_g:0.7, sodium_mg:7, notes:"per 100g"},
+  {name:"Kiwi", category:"Fruit", scientific_name:"Actinidia deliciosa", calories_kcal:61, protein_g:1.1, fat_g:0.5, carbs_g:14.7, fiber_g:3.0, sugar_g:9.0, sodium_mg:3, notes:"per 100g"},
+  {name:"Pear", category:"Fruit", scientific_name:"Pyrus communis", calories_kcal:57, protein_g:0.4, fat_g:0.1, carbs_g:15.2, fiber_g:3.1, sugar_g:9.8, sodium_mg:1, notes:"per 100g"},
+  {name:"Peach", category:"Fruit", scientific_name:"Prunus persica", calories_kcal:39, protein_g:0.9, fat_g:0.3, carbs_g:9.5, fiber_g:1.5, sugar_g:8.4, sodium_mg:0, notes:"per 100g"},
+  {name:"Cherry", category:"Fruit", scientific_name:"Prunus avium", calories_kcal:50, protein_g:1.0, fat_g:0.3, carbs_g:12.0, fiber_g:1.6, sugar_g:8.0, sodium_mg:0, notes:"per 100g"},
+  {name:"Lemon", category:"Fruit", scientific_name:"Citrus limon", calories_kcal:29, protein_g:1.1, fat_g:0.3, carbs_g:9.3, fiber_g:2.8, sugar_g:2.5, sodium_mg:2, notes:"per 100g"},
+
+  /* Vegetables & fungi */
+  {name:"Tomato", category:"Vegetable (fruit)", scientific_name:"Solanum lycopersicum", calories_kcal:18, protein_g:0.9, fat_g:0.2, carbs_g:3.9, fiber_g:1.2, sugar_g:2.6, sodium_mg:5, notes:"per 100g"},
+  {name:"Carrot", category:"Vegetable", scientific_name:"Daucus carota", calories_kcal:41, protein_g:0.9, fat_g:0.2, carbs_g:10.0, fiber_g:2.8, sugar_g:4.7, sodium_mg:69, notes:"per 100g"},
+  {name:"Broccoli", category:"Vegetable", scientific_name:"Brassica oleracea var. italica", calories_kcal:34, protein_g:2.8, fat_g:0.4, carbs_g:6.6, fiber_g:2.6, sugar_g:1.7, sodium_mg:33, notes:"per 100g"},
+  {name:"Cauliflower", category:"Vegetable", scientific_name:"Brassica oleracea var. botrytis", calories_kcal:25, protein_g:1.9, fat_g:0.3, carbs_g:5, fiber_g:2.0, sugar_g:1.9, sodium_mg:30, notes:"per 100g"},
+  {name:"Spinach", category:"Vegetable", scientific_name:"Spinacia oleracea", calories_kcal:23, protein_g:2.9, fat_g:0.4, carbs_g:3.6, fiber_g:2.2, sugar_g:0.4, sodium_mg:79, notes:"per 100g"},
+  {name:"Kale", category:"Vegetable", scientific_name:"Brassica oleracea var. sabellica", calories_kcal:49, protein_g:4.3, fat_g:0.9, carbs_g:8.8, fiber_g:3.6, sugar_g:0.99, sodium_mg:38, notes:"per 100g"},
+  {name:"Lettuce (leaf)", category:"Vegetable", scientific_name:"Lactuca sativa", calories_kcal:15, protein_g:1.4, fat_g:0.2, carbs_g:2.9, fiber_g:1.3, sugar_g:0.8, sodium_mg:28, notes:"per 100g"},
+  {name:"Potato", category:"Vegetable / Starch", scientific_name:"Solanum tuberosum", calories_kcal:77, protein_g:2.0, fat_g:0.1, carbs_g:17.0, fiber_g:2.2, sugar_g:0.8, sodium_mg:6, notes:"per 100g"},
+  {name:"Sweet potato", category:"Vegetable / Starch", scientific_name:"Ipomoea batatas", calories_kcal:86, protein_g:1.6, fat_g:0.1, carbs_g:20.1, fiber_g:3.0, sugar_g:4.2, sodium_mg:55, notes:"per 100g"},
+  {name:"Onion", category:"Vegetable", scientific_name:"Allium cepa", calories_kcal:40, protein_g:1.1, fat_g:0.1, carbs_g:9.3, fiber_g:1.7, sugar_g:4.2, sodium_mg:4, notes:"per 100g"},
+  {name:"Garlic", category:"Vegetable / Spice", scientific_name:"Allium sativum", calories_kcal:149, protein_g:6.4, fat_g:0.5, carbs_g:33, fiber_g:2.1, sugar_g:1.0, sodium_mg:17, notes:"per 100g"},
+  {name:"Bell pepper (red)", category:"Vegetable", scientific_name:"Capsicum annuum", calories_kcal:31, protein_g:1.0, fat_g:0.3, carbs_g:6.0, fiber_g:2.1, sugar_g:4.2, sodium_mg:2, notes:"per 100g"},
+  {name:"Cucumber", category:"Vegetable", scientific_name:"Cucumis sativus", calories_kcal:16, protein_g:0.7, fat_g:0.1, carbs_g:3.6, fiber_g:0.5, sugar_g:1.7, sodium_mg:2, notes:"per 100g"},
+  {name:"Zucchini", category:"Vegetable", scientific_name:"Cucurbita pepo", calories_kcal:17, protein_g:1.2, fat_g:0.3, carbs_g:3.1, fiber_g:1.0, sugar_g:2.5, sodium_mg:8, notes:"per 100g"},
+  {name:"Eggplant", category:"Vegetable", scientific_name:"Solanum melongena", calories_kcal:25, protein_g:1.0, fat_g:0.2, carbs_g:5.9, fiber_g:3.0, sugar_g:3.2, sodium_mg:2, notes:"per 100g"},
+  {name:"Peas (green, cooked)", category:"Legume", scientific_name:"Pisum sativum", calories_kcal:81, protein_g:5.4, fat_g:0.4, carbs_g:14.5, fiber_g:5.1, sugar_g:5.7, sodium_mg:5, notes:"cooked"},
+  {name:"Corn (sweet, cooked)", category:"Grain / Vegetable", scientific_name:"Zea mays", calories_kcal:96, protein_g:3.4, fat_g:1.5, carbs_g:21.0, fiber_g:2.4, sugar_g:6.3, sodium_mg:1, notes:"cooked"},
+  {name:"Cabbage", category:"Vegetable", scientific_name:"Brassica oleracea var. capitata", calories_kcal:25, protein_g:1.3, fat_g:0.1, carbs_g:5.8, fiber_g:2.5, sugar_g:3.2, sodium_mg:18, notes:"per 100g"},
+  {name:"Brussels sprouts", category:"Vegetable", scientific_name:"Brassica oleracea var. gemmifera", calories_kcal:43, protein_g:3.4, fat_g:0.3, carbs_g:9.0, fiber_g:3.8, sugar_g:2.2, sodium_mg:25, notes:"per 100g"},
+  {name:"Asparagus", category:"Vegetable", scientific_name:"Asparagus officinalis", calories_kcal:20, protein_g:2.2, fat_g:0.1, carbs_g:3.9, fiber_g:2.1, sugar_g:1.9, sodium_mg:2, notes:"per 100g"},
+  {name:"Mushroom (white)", category:"Fungus", scientific_name:"Agaricus bisporus", calories_kcal:22, protein_g:3.1, fat_g:0.3, carbs_g:3.3, fiber_g:1.0, sugar_g:2.0, sodium_mg:5, notes:"per 100g"},
+
+  /* Grains / bakery / pasta */
+  {name:"Rice (white, cooked)", category:"Grain", scientific_name:"Oryza sativa", calories_kcal:130, protein_g:2.4, fat_g:0.3, carbs_g:28.0, fiber_g:0.4, sugar_g:0.1, sodium_mg:1, notes:"cooked"},
+  {name:"Rice (brown, cooked)", category:"Grain", scientific_name:"Oryza sativa", calories_kcal:112, protein_g:2.6, fat_g:0.9, carbs_g:23.0, fiber_g:1.8, sugar_g:0.4, sodium_mg:5, notes:"cooked"},
+  {name:"Wheat (whole, flour)", category:"Grain", scientific_name:"Triticum aestivum", calories_kcal:340, protein_g:13.2, fat_g:2.5, carbs_g:72.0, fiber_g:12.2, sugar_g:0.4, sodium_mg:2, notes:"raw / flour"},
+  {name:"Oats (raw)", category:"Grain", scientific_name:"Avena sativa", calories_kcal:389, protein_g:16.9, fat_g:6.9, carbs_g:66.3, fiber_g:10.6, sugar_g:0.9, sodium_mg:2, notes:"raw"},
+  {name:"Quinoa (cooked)", category:"Grain", scientific_name:"Chenopodium quinoa", calories_kcal:120, protein_g:4.4, fat_g:1.9, carbs_g:21.3, fiber_g:2.8, sugar_g:0.9, sodium_mg:7, notes:"cooked"},
+  {name:"Pasta (cooked)", category:"Grain", scientific_name:"Triticum aestivum", calories_kcal:131, protein_g:5.0, fat_g:1.1, carbs_g:25.0, fiber_g:1.3, sugar_g:0.5, sodium_mg:1, notes:"cooked"},
+  {name:"Bread (white)", category:"Bakery", scientific_name:"Wheat (mixed)", calories_kcal:265, protein_g:9.0, fat_g:3.2, carbs_g:49.0, fiber_g:2.7, sugar_g:5.0, sodium_mg:491, notes:"per 100g"},
+  {name:"Bread (whole wheat)", category:"Bakery", scientific_name:"Triticum aestivum", calories_kcal:247, protein_g:13.0, fat_g:4.2, carbs_g:41.0, fiber_g:7.0, sugar_g:6.0, sodium_mg:430, notes:"per 100g"},
+  {name:"Sourdough bread", category:"Bakery", scientific_name:"Fermented wheat", calories_kcal:289, protein_g:9.1, fat_g:3.3, carbs_g:56.0, fiber_g:3.4, sugar_g:1.4, sodium_mg:491, notes:"per 100g"},
+  {name:"Tortilla (corn)", category:"Bakery", scientific_name:"Maize product", calories_kcal:218, protein_g:6.6, fat_g:2.8, carbs_g:44.0, fiber_g:6.0, sugar_g:0.6, sodium_mg:9, notes:"per 100g"}
+];
+
+/* ========= IMAGES ========= */
+const images = {
+  "apple":"https://images.unsplash.com/photo-1567306226416-28f0efdc88ce?q=80&w=800&auto=format",
+  "banana":"https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?q=80&w=800&auto=format",
+  "orange":"https://images.unsplash.com/photo-1547514701-42782101795e?q=80&w=800&auto=format",
+  "strawberry":"https://images.unsplash.com/photo-1439127989242-c3749a012eac?q=80&w=800&auto=format",
+  "blueberry":"https://images.unsplash.com/photo-1502741338009-cac2772e18bc?q=80&w=800&auto=format",
+  "grapes":"https://images.unsplash.com/photo-1506806732259-39c2d0268443?q=80&w=800&auto=format",
+  "pineapple":"https://images.unsplash.com/photo-1502741126161-b048400d1d9a?q=80&w=800&auto=format",
+  "mango":"https://images.unsplash.com/photo-1605027990121-cbae9e0642f7?q=80&w=800&auto=format",
+  "watermelon":"https://images.unsplash.com/photo-1626697558557-15b96ff3c3b3?q=80&w=800&auto=format",
+  "avocado":"https://images.unsplash.com/photo-1546470427-0fdc39a1b44b?q=80&w=800&auto=format",
+  "kiwi":"https://images.unsplash.com/photo-1586201375761-83865001e31b?q=80&w=800&auto=format",
+  "pear":"https://images.unsplash.com/photo-1601392740426-907c5f95c9f5?q=80&w=800&auto=format",
+  "peach":"https://images.unsplash.com/photo-1601004890684-d8cbf643f5f2?q=80&w=800&auto=format",
+  "cherry":"https://images.unsplash.com/photo-1499125562588-29fb9f25c3ad?q=80&w=800&auto=format",
+  "lemon":"https://images.unsplash.com/photo-1524594081293-190a2fe0baae?q=80&w=800&auto=format",
+  "tomato":"https://images.unsplash.com/photo-1506806732259-39c2d0268443?q=80&w=800&auto=format",
+  "carrot":"https://images.unsplash.com/photo-1542831371-29b0f74f9713?q=80&w=800&auto=format",
+  "broccoli":"https://images.unsplash.com/photo-1542831371-29b0f74f9713?q=80&w=800&auto=format",
+  "cauliflower":"https://images.unsplash.com/photo-1572441710534-7802a8f0f66b?q=80&w=800&auto=format",
+  "spinach":"https://images.unsplash.com/photo-1540420773420-3366772f4999?q=80&w=800&auto=format",
+  "kale":"https://images.unsplash.com/photo-1540420773420-3366772f4999?q=80&w=800&auto=format",
+  "lettuce":"https://images.unsplash.com/photo-1566847438217-76e588f0e56a?q=80&w=800&auto=format",
+  "potato":"https://images.unsplash.com/photo-1518977676601-b53f82aba655?q=80&w=800&auto=format",
+  "sweet potato":"https://images.unsplash.com/photo-1505576445652-9e3f2c6a93b7?q=80&w=800&auto=format",
+  "onion":"https://images.unsplash.com/photo-1542831371-29b0f74f9713?q=80&w=800&auto=format",
+  "garlic":"https://images.unsplash.com/photo-1542831371-29b0f74f9713?q=80&w=800&auto=format",
+  "pepper":"https://images.unsplash.com/photo-1542831371-29b0f74f9713?q=80&w=800&auto=format",
+  "cucumber":"https://images.unsplash.com/photo-1542831371-29b0f74f9713?q=80&w=800&auto=format",
+  "zucchini":"https://images.unsplash.com/photo-1542831371-29b0f74f9713?q=80&w=800&auto=format",
+  "eggplant":"https://images.unsplash.com/photo-1542831371-29b0f74f9713?q=80&w=800&auto=format",
+  "peas":"https://images.unsplash.com/photo-1542831371-29b0f74f9713?q=80&w=800&auto=format",
+  "corn":"https://images.unsplash.com/photo-1542831371-29b0f74f9713?q=80&w=800&auto=format",
+  "cabbage":"https://images.unsplash.com/photo-1540420773420-3366772f4999?q=80&w=800&auto=format",
+  "brussels sprouts":"https://images.unsplash.com/photo-1540420773420-3366772f4999?q=80&w=800&auto=format",
+  "asparagus":"https://images.unsplash.com/photo-1540420773420-3366772f4999?q=80&w=800&auto=format",
+  "mushroom":"https://images.unsplash.com/photo-1498837167922-ddd27525d352?q=80&w=800&auto=format",
+  "rice":"https://images.unsplash.com/photo-1512058564366-18510be2db19?q=80&w=800&auto=format",
+  "wheat":"https://images.unsplash.com/photo-1532634896-26909d0d4b6a?q=80&w=800&auto=format",
+  "oats":"https://images.unsplash.com/photo-1514996937319-344454492b37?q=80&w=800&auto=format",
+  "quinoa":"https://images.unsplash.com/photo-1466637574441-749b8f19452f?q=80&w=800&auto=format",
+  "pasta":"https://images.unsplash.com/photo-1478145046317-39f10e56b5e9?q=80&w=800&auto=format",
+  "bread":"https://images.unsplash.com/photo-1549931319-a545dcf3bc73?q=80&w=800&auto=format",
+  "tortilla":"https://images.unsplash.com/photo-1604908553820-6e4b1cd5df85?q=80&w=800&auto=format"
+};
+
+/* ========= SEARCH / FILTER / SORT / PAGINATION ========= */
+const state = { q:'', cat:'', sortKey:'name', sortDir:'asc', page:1, perPage: Number($('#perPage').value) };
+const categories = ['All categories'].concat([...new Set(foods.map(f=>f.category))]).sort();
+const catEl = $('#categoryFilter'); catEl.innerHTML = categories.map(c => `<option value="${c==='All categories'?'':c}">${c}</option>`).join('');
+
+$('#q').addEventListener('input', e => { state.q = e.target.value.toLowerCase(); state.page=1; renderLocal(); fetchUSDAIfEnabled(); logEvent('search', state.q); });
+$('#categoryFilter').addEventListener('change', e => { state.cat = e.target.value; state.page=1; renderLocal(); logEvent('filter', state.cat); });
+$('#sort').addEventListener('change', e => { const [k,d] = e.target.value.split(':'); state.sortKey=k; state.sortDir=d; renderLocal(); });
+$('#perPage').addEventListener('change', e => { state.perPage = Number(e.target.value); renderLocal(); });
+
+$('#prev').onclick = () => { if(state.page>1){ state.page--; renderLocal(); } }
+$('#next').onclick = () => { const total = applyLocal().length; const pages = Math.max(1, Math.ceil(total/state.perPage)); if(state.page<pages){ state.page++; renderLocal(); } }
+
+function applyLocal(){
+  let data = foods.slice();
+  if(state.q){
+    const q = state.q;
+    data = data.filter(f => (f.name||'').toLowerCase().includes(q)
+      || (f.scientific_name||'').toLowerCase().includes(q)
+      || (f.category||'').toLowerCase().includes(q) );
+  }
+  if(state.cat){ data = data.filter(f => f.category===state.cat); }
+  data.sort((a,b)=>{
+    const av=a[state.sortKey], bv=b[state.sortKey];
+    if(av==null) return 1; if(bv==null) return -1;
+    if(typeof av==='string') return state.sortDir==='asc' ? av.localeCompare(bv) : bv.localeCompare(av);
+    return state.sortDir==='asc' ? av-bv : bv-av;
+  });
+  return data;
+}
+
+function renderLocal(){
+  const data = applyLocal();
+  const total = data.length;
+  const pages = Math.max(1, Math.ceil(total/state.perPage));
+  if(state.page>pages) state.page=pages;
+  const start = (state.page-1)*state.perPage;
+  const slice = data.slice(start, start+state.perPage);
+
+  $('#stat').textContent = `${total.toLocaleString()} foods · page ${state.page}/${pages}`;
+  $('#pageInfo').textContent = `Page ${state.page} of ${pages}`;
+
+  const grid = $('#grid'); grid.innerHTML='';
+  for(const f of slice){
+    const key = Object.keys(images).find(k => f.name.toLowerCase().includes(k)) || '';
+    const img = key ? images[key] : 'https://via.placeholder.com/640x420?text=Food';
+    const el = document.createElement('div');
+    el.className='card';
+    el.innerHTML = `
+      <div class="media"><img alt="${f.name}" src="${img}"></div>
+      <div class="row"><h4>${f.name}</h4><span class="tag">${f.category}</span></div>
+      <div class="food-meta"><em>${f.scientific_name||''}</em></div>
+      <div class="row"><span>Calories</span><strong>${f.calories_kcal} kcal</strong></div>
+      <div class="row"><span>Protein</span><strong>${f.protein_g} g</strong></div>
+      <div class="row"><span>Fat</span><strong>${f.fat_g} g</strong></div>
+      <div class="row"><span>Carbs</span><strong>${f.carbs_g} g</strong></div>
+      <div class="row muted"><span>Sugar</span><span>${f.sugar_g ?? '—'} g</span></div>
+      <div class="row muted"><span>Sodium</span><span>${f.sodium_mg ?? '—'} mg</span></div>
+    `;
+    grid.appendChild(el);
+  }
+}
+renderLocal();
+
+/* ========= SUGGESTIONS (basic TDEE-based) ========= */
+$('#suggestBtn').onclick = () => {
+  const name = $('#fullName').value.trim();
+  const age = Number($('#age').value||0);
+  const gender = $('#gender').value;
+  const weight = Number($('#weight').value||0);
+  const height = Number($('#height').value||0);
+  const goal = $('#goal').value;
+
+  if(name){ account.name = name; save('account', account); $('#hello').textContent = `Hello, ${name}`; $('#avatar').textContent = name[0].toUpperCase(); }
+  if(!age || !weight || !height){ alert('Please fill age, weight and height.'); return; }
+
+  // Mifflin–St Jeor (sedentary factor 1.2) for quick personalization
+  const s = gender==='male' ? 5 : (gender==='female' ? -161 : -78);
+  const bmr = (10*weight) + (6.25*height) - (5*age) + s;
+  const tdee = Math.round(bmr * 1.2); // sedentary default
+  let target = tdee;
+  if(goal==='gain') target += 300;
+  if(goal==='loss') target -= 300;
+
+  const highProtein = foods.filter(f => f.protein_g>=4).sort((a,b)=>b.protein_g-a.protein_g).slice(0,6);
+  const lowCal = foods.slice().sort((a,b)=>a.calories_kcal-b.calories_kcal).slice(0,6);
+  const energyDense = foods.slice().sort((a,b)=>b.calories_kcal-a.calories_kcal).slice(0,6);
+
+  let picks = [];
+  if(goal==='gain') picks = energyDense;
+  else if(goal==='loss') picks = lowCal;
+  else picks = highProtein;
+
+  const list = picks.map(p => `<li>${p.name} — ${p.calories_kcal} kcal, ${p.protein_g} g protein</li>`).join('');
+  $('#suggestions').innerHTML = `
+    <div><strong>Daily target:</strong> ~${target.toLocaleString()} kcal (TDEE ${tdee.toLocaleString()} kcal)</div>
+    <div class="muted" style="margin:6px 0 8px">Quick picks for <strong>${goal}</strong>:</div>
+    <ul style="margin:0 0 0 18px; line-height:1.7">${list}</ul>
+  `;
+  logEvent('suggestions', `${goal}|${target}`);
+};
+
+/* ========= EXPORT (paywalled) ========= */
+function isPremium(){ return !!load('account',{premium:false}).premium; }
+function requirePremium(){
+  if(!isPremium()){
+    alert('Export is Premium ($9). Redirecting to checkout…');
+    go('checkout');
+    return false;
+  }
+  return true;
+}
+function previewExport(){
+  const data = applyLocal().slice(0, Math.min(20, state.perPage));
+  const table = document.createElement('table');
+  table.innerHTML = `<thead><tr>
+    <th>Name</th><th>Category</th><th>Scientific</th><th>Calories</th>
+    <th>Protein</th><th>Fat</th><th>Carbs</th><th>Fiber</th><th>Sugar</th><th>Sodium</th></tr></thead>`;
+  const tb = document.createElement('tbody');
+  for(const f of data){
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${f.name}</td><td>${f.category}</td><td><em>${f.scientific_name||''}</em></td>
+      <td>${f.calories_kcal}</td><td>${f.protein_g}</td><td>${f.fat_g}</td><td>${f.carbs_g}</td>
+      <td>${f.fiber_g??''}</td><td>${f.sugar_g??''}</td><td>${f.sodium_mg??''}</td>`;
+    tb.appendChild(tr);
+  }
+  table.appendChild(tb);
+  const box = $('#exportPreviewBox'); box.innerHTML=''; box.appendChild(table);
+  exportPreviewDlg.showModal();
+}
+function toCSV(rows){
+  const head = ["name","category","scientific_name","calories_kcal","protein_g","fat_g","carbs_g","fiber_g","sugar_g","sodium_mg","notes"];
+  const lines = [head.join(',')];
+  for(const r of rows){
+    const vals = head.map(k => {
+      const v = r[k] ?? '';
+      const s = String(v).replace(/"/g,'""');
+      return /[",\n]/.test(s) ? `"${s}"` : s;
+    });
+    lines.push(vals.join(','));
+  }
+  return lines.join('\n');
+}
+function exportCSV(){
+  if(!requirePremium()) return;
+  const data = applyLocal();
+  const csv = toCSV(data);
+  const blob = new Blob([csv], {type:'text/csv'});
+  const url = URL.createObjectURL(blob); const a = document.createElement('a');
+  a.href = url; a.download = 'nutrition_foods.csv'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+  logEvent('export_csv', `rows=${data.length}`);
+}
+function exportExcel(){
+  if(!requirePremium()) return;
+  // Simple Excel-compatible CSV with .xls extension for now (no libs)
+  const data = applyLocal();
+  const csv = toCSV(data);
+  const blob = new Blob([csv], {type:'application/vnd.ms-excel'});
+  const url = URL.createObjectURL(blob); const a = document.createElement('a');
+  a.href = url; a.download = 'nutrition_foods.xls'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+  logEvent('export_xls', `rows=${data.length}`);
+}
+
+/* ========= USDA / FoodData Central ========= */
+const USDA_KEY = "glu23Cvpco2xJ0wptkK6uejnX3UyFE77ozaVhu2D";
+const usdaToggle = $('#usdaToggle');
+const usdaSpinner = $('#usdaSpinner');
+usdaToggle.addEventListener('change', () => { fetchUSDAIfEnabled(true); });
+
+async function fetchUSDAIfEnabled(force=false){
+  const q = $('#q').value.trim();
+  const enabled = usdaToggle.checked;
+  const grid = $('#usdaGrid'); const info = $('#usdaInfo');
+  if(!enabled || !q){ grid.innerHTML=''; info.textContent = enabled ? 'Type in the search box to fetch USDA results.' : 'Turn on “Include USDA…” to fetch live results matching your search.'; return; }
+
+  // If query unchanged and not forced, skip duplicate fetch
+  if(fetchUSDAIfEnabled._lastQ === q && !force) return;
+  fetchUSDAIfEnabled._lastQ = q;
+
+  grid.innerHTML=''; info.textContent = 'Fetching live results…';
+  usdaSpinner.style.display = 'inline-block';
+
+  try{
+    // Search endpoint
+    const url = `https://api.nal.usda.gov/fdc/v1/foods/search?query=${encodeURIComponent(q)}&pageSize=12&api_key=${USDA_KEY}`;
+    const res = await fetch(url);
+    if(!res.ok) throw new Error('Search error');
+    const data = await res.json();
+    const foods = data.foods || [];
+
+    if(foods.length===0){
+      info.textContent = 'No USDA results for this query.';
+      grid.innerHTML='';
+      usdaSpinner.style.display='none';
+      logEvent('usda_empty', q);
+      return;
+    }
+
+    info.textContent = `USDA results for “${q}” (${foods.length})`;
+
+    // For each result, if needed fetch details for nutrients (many already include nutrients in search payload)
+    grid.innerHTML='';
+    for(const f of foods){
+      const card = document.createElement('div');
+      card.className='card';
+      const title = f.description || 'Food';
+      const sci = f.scientificName || '';
+      // Try to extract nutrients from search payload; fallback to detail
+      let kcal='—', protein='—', fat='—', carbs='—';
+      if(Array.isArray(f.foodNutrients)){
+        for(const n of f.foodNutrients){
+          const name = (n.nutrientName || n.nutrient?.name || '').toLowerCase();
+          const unit = n.unitName || n.nutrient?.unitName || '';
+          const val = (n.value ?? n.amount);
+          if(!name) continue;
+          if(name.includes('energy') && (unit==='KCAL' || unit==='kcal')) kcal = Math.round(val);
+          if(name.startsWith('protein')) protein = +val;
+          if(name.includes('lipid') || name.includes('fat, total')) fat = +val;
+          if(name.includes('carbohydrate') || name.includes('carb')) carbs = +val;
+        }
+      }
+
+      // Expandable detail
+      const detailsId = 'd'+f.fdcId;
+      card.innerHTML = `
+        <div class="media"><img alt="food" src="https://source.unsplash.com/collection/1424340/400x240" /></div>
+        <div class="row"><h4>${title}</h4><span class="tag">USDA</span></div>
+        <div class="food-meta"><em>${sci}</em></div>
+        <div class="row"><span>Calories</span><strong>${kcal} kcal</strong></div>
+        <div class="row"><span>Protein</span><strong>${protein} g</strong></div>
+        <div class="row"><span>Fat</span><strong>${fat} g</strong></div>
+        <div class="row"><span>Carbs</span><strong>${carbs} g</strong></div>
+        <div class="row"><a class="link" onclick="toggleDetail('${detailsId}', ${f.fdcId})">Show full nutrients</a><span class="muted">FDC ${f.fdcId}</span></div>
+        <div id="${detailsId}" style="display:none; margin-top:6px" class="muted">Loading…</div>
+      `;
+      grid.appendChild(card);
+    }
+    logEvent('usda_results', `${q}|${foods.length}`);
+  }catch(err){
+    console.error(err);
+    info.textContent = 'Error fetching USDA results (check API key / network).';
+    logEvent('usda_error', q);
+  }finally{
+    usdaSpinner.style.display='none';
+  }
+}
+
+async function toggleDetail(containerId, fdcId){
+  const box = document.getElementById(containerId);
+  if(box.style.display==='none'){
+    box.style.display='block';
+    if(!box.dataset.loaded){
+      try{
+        const url = `https://api.nal.usda.gov/fdc/v1/food/${fdcId}?api_key=${USDA_KEY}`;
+        const res = await fetch(url);
+        if(!res.ok) throw new Error('Detail error');
+        const data = await res.json();
+        const nutrients = (data.foodNutrients||[]).map(n => {
+          const name = n.nutrientName || n.nutrient?.name || '';
+          const unit = n.unitName || n.nutrient?.unitName || '';
+          const val = (n.value ?? n.amount);
+          return {name, unit, val};
+        });
+        nutrients.sort((a,b)=>a.name.localeCompare(b.name));
+        const rows = nutrients.slice(0,80).map(x => `<tr><td>${x.name}</td><td style="text-align:right">${x.val ?? ''}</td><td>${x.unit||''}</td></tr>`).join('');
+        box.innerHTML = `<table><thead><tr><th>Nutrient</th><th>Value</th><th>Unit</th></tr></thead><tbody>${rows}</tbody></table>`;
+        box.dataset.loaded='1';
+        logEvent('usda_detail_loaded', fdcId);
+      }catch(e){
+        console.error(e);
+        box.textContent = 'Failed to load nutrient details.';
+      }
+    }
+  } else {
+    box.style.display='none';
+  }
+}
+
+/* ========= NAV & LOGS INIT ========= */
+window.addEventListener('hashchange', () => {
+  const id = location.hash.replace('#','') || 'app';
+  if(['welcome','app','checkout','support','logs'].includes(id)) { go(id); if(id==='logs') refreshLogs(); }
+});
+go((location.hash||'#app').replace('#','')); // default to app so data is visible
+refreshLogs();
+</script>
+</body>
+</html>
